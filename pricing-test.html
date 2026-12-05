@@ -122,7 +122,7 @@ input[inputmode=numeric]{font-variant-numeric:tabular-nums;letter-spacing:.03em}
 // ---------- state
 var S = {}; try { S = JSON.parse(localStorage.getItem('gb_rs') || '{}'); } catch(e) { S = {}; }
 function save(){ try{ localStorage.setItem('gb_rs', JSON.stringify(S)); }catch(e){} }
-var SURVEY_VERSION = '2026-11-research37';
+var SURVEY_VERSION = '2026-12-research38';
 if(S._v!==SURVEY_VERSION){ S={_v:SURVEY_VERSION}; try{ localStorage.setItem('gb_rs', JSON.stringify(S)); }catch(e){} }
 // resume link: #r=<state> restores answers on any device. Treated as untrusted input.
 (function(){ try{ var m=/^#r=([A-Za-z0-9_\-]+)$/.exec(location.hash); if(!m) return;
@@ -401,7 +401,7 @@ var SCREENS = [
  '<div class="ask" data-ask="cur_missing">'+txt('cur_missing','What is the one thing it does not do that you wish it did?','Optional. A few words is fine.',200)+'</div>'+
  ask('cur_spend','About what do you pay for all such tools together per year?',CURSPEND,'Optional. A rough band is fine.',true); } },
 
-{ title:'See GroupBook at work', body:function(){ return '<p class="lede" style="margin-bottom:10px">A short click-through, from the client\'s brief to the final bill. <span class=\"reelhint\">Tap the <b>gold button</b> in the box to step through.</span> Real screens, made-up names.</p>'+
+{ title:'See GroupBook at work', body:function(){ if(window.innerWidth>760) S.reel_inline=true; return '<p class="lede" style="margin-bottom:10px">A short click-through, from the client\'s brief to the final bill. <span class=\"reelhint\">Tap the <b>gold button</b> in the box to step through.</span> Real screens, made-up names.</p>'+
  '<style>@media(max-width:760px){.reelwrap,.reelhint{display:none}}@media(min-width:761px){.reelmob{display:none}}</style>'+
  '<div class="reelwrap"><iframe src="/in-motion'+(REELV==='short'?'?v=short':'')+'" title="GroupBook in motion: a click-through" style="width:100%;height:calc(100vh - 290px);height:calc(100dvh - 290px);min-height:480px;border:1px solid #ddd;border-radius:12px;background:#fff"></iframe></div>'+
  '<p class="hint reelhint" style="margin:8px 0 0">Small screen? <a href="/in-motion?s=1'+(REELV==='short'?'&v=short':'')+'" target="_blank" rel="noopener">Open it in its own tab</a>, then come back and press Next.</p>'+
@@ -485,9 +485,9 @@ function payload(){
   var finNeed={us:'regular',out:'some',client:'some',none:'no'}[S.job_recon]||null;
   var si=sizeIdx(S.size); var pk=mods.length?pkgPrice(mods,si):null;
   var tl=700; // text caps keep answers under the receiver's 4,096-character limit
-  var a={ research30:true, research32:true, research33:true, research34:true, research35:true, research36:true, research37:true, invite_token:INVT, dk:dkOut(), my_role:S.my_role||null, buy_part:S.buy_part||null, hands_on:S.hands_on||null, jobs:jobs, mods:mods.join(',')||null, size:S.size||null, size_none:cut(S.size__none,300), mod_pe:modOut(), over_pref:S.over_pref||null, bundle_pref:S.bundle_pref||null, pkg_price_test:pk?pk.monthly:null, archetype:S.archetype||null, events_year:n(S.events_year), sz:szOut(), events_rsvp:szSum(), inc_events:n(S.inc_events), inc_pax:n(S.inc_pax), inc_pool:n(S.inc_pool), pool_shown:PRICED?(sizeOf(S.size)||SIZES[1]).pool:null,
+  var a={ research30:true, research32:true, research33:true, research34:true, research35:true, research36:true, research37:true, research38:true, invite_token:INVT, dk:dkOut(), my_role:S.my_role||null, buy_part:S.buy_part||null, hands_on:S.hands_on||null, jobs:jobs, mods:mods.join(',')||null, size:S.size||null, size_none:cut(S.size__none,300), mod_pe:modOut(), over_pref:S.over_pref||null, bundle_pref:S.bundle_pref||null, pkg_price_test:pk?pk.monthly:null, archetype:S.archetype||null, events_year:n(S.events_year), sz:szOut(), events_rsvp:szSum(), inc_events:n(S.inc_events), inc_pax:n(S.inc_pax), inc_pool:n(S.inc_pool), pool_shown:PRICED?(sizeOf(S.size)||SIZES[1]).pool:null,
     users:n(S.users), hours_src:{s:S.hsrc_s||null,m:S.hsrc_m||null,l:S.hsrc_l||null}, hours_run:{s:S.hrun_s||null,m:S.hrun_m||null,l:S.hrun_l||null}, hours_unit:'not asked from v7.9 (22 Oct 2026); hours_src / hours_run stay null', rsvp_who:rsvpWho, finance_need:finNeed,
-    seen_gb:S.seen_gb||null, reel_opened:S.reel_opened?true:null, reel_variant:REELV, reel_clarity:S.reel_clarity||null, wf_match:S.wf_match||null, step_most:(S.step_most||[]).join(',')||null, plan_fit:(mods.length?mods.join('+')+'@'+(S.size||'?'):null), forced:S.forced||null,
+    seen_gb:S.seen_gb||null, reel_opened:S.reel_opened?true:null, reel_mode:(S.reel_inline?'inline':(S.reel_opened?'tab':'none')), reel_variant:REELV, reel_clarity:S.reel_clarity||null, wf_match:S.wf_match||null, step_most:(S.step_most||[]).join(',')||null, plan_fit:(mods.length?mods.join('+')+'@'+(S.size||'?'):null), forced:S.forced||null,
     price_prohibitive:n(S.pe_walk),
     evp:feeOut(), pg:pgOut(), blk:blkOut(), priced:PRICED, pe_status:peStatus(), pe_pay:n(S.pe_pay), pe_cheap:n(S.pe_cheap), pe_walk:n(S.pe_walk), pe_order_ok:peOrderOk(), pe_plan:(mods.length?mods.join('+')+'@'+(S.size||'?'):null), price_fit:S.price_fit||null, buy_at_price:S.buy_at_price||null, cadence:S.cadence||null, structure:S.structure||null, structure_order:(S._ord||[]).join(''), proj:projOut(), proj_pay:n(S.proj_m_pay), proj_walk:n(S.proj_m_walk),
     trial_req:!!S.trial_req, interview_ok:!!S.interview_ok, datapack_ok:!!S.datapack_ok, results_optin:!!S.results_optin,
@@ -509,7 +509,7 @@ function payload(){
 // ---------- engine
 var N = SCREENS.length; if(step>=N) step=0;
 function endView(kind){
-  var share = 'www.groupbook.co.za/pricing-test?src=share';
+  var share = 'www.groupbook.co.za/pricing-test?src='+encodeURIComponent((SRC==='website'?'share':SRC+'-fwd').slice(0,40));
   if(kind==='no') return '<div class="stepno">Thank you</div><h1>This one is for people who book group travel</h1><p class="lede">Thank you for looking. If you know someone who organises group events or travel, you are welcome to send them <b>'+share+'</b>.</p><p class="hint" style="margin-top:10px"><a href="#" id="redo">I answered No by mistake</a></p>';
   return '<div class="stepno">Sent</div><h1>Thank you. That helps more than you know.</h1><p class="lede">Your answers are with us.'+(S.trial_req?' We will be in touch within two working days to set up your free sourcing job.':'')+(S.results_optin?' We will send you the results when they are ready.':'')+'</p>'+
     '<div class="card"><h3>Know someone else who books groups?</h3><p style="margin-top:6px">Send them <b>'+share+'</b>. One sourcing job per organisation.</p></div>';
