@@ -246,14 +246,14 @@ function evQs(){ if(!hasRsvp()) return ''; var rq=feeReq(), sz=sizeOf(S.size)||S
   var out='<h3 style="margin-top:26px">Beyond your yearly allowance</h3><p class="lede" style="margin-top:6px">Your size comes with a yearly allowance of registered guests, across all your RSVP events. Suppose you have used it and need <b>more</b> in a year. '+(rq?'A best guess is fine.':'Skip if you never run guest registration.')+'</p>';
   out+=ask('over_pref','How would you rather pay for the extra guests?',[['perguest','A rate per extra guest, billed afterwards'],['block','A top-up block of extra guests, bought in advance (for example 250 at a time)'],['either','Either, as long as I see and approve it before it is used']],'Your answer decides which questions follow.',rq);
   // per-guest block (shown for perguest / either)
-  out+='<div id="pgblock" style="display:none">'+prow('pg','For <b>each registered guest beyond your yearly allowance</b>, what would you expect to pay?',['pg_pay','I would expect (rand per guest)','e.g. 30'],['pg_walk','Too expensive at (rand per guest)','e.g. 80'],false,'Enter an amount in rand per extra guest, excluding VAT')+'</div>';
+  out+='<div id="pgblock" style="display:none">'+prow('pg','For <b>each registered guest beyond your yearly allowance</b>, what would you expect to pay?',['pg_pay','I would expect (rand per guest)',''],['pg_walk','Too expensive at (rand per guest)',''],false,'Enter an amount in rand per extra guest: the full amount you would pay (no VAT is added)')+'</div>';
   // top-up block (shown for block / either): what a prepaid block of extra guests is worth
-  out+='<div id="flatblock" style="display:none"><div class="q" style="margin-top:18px">Suppose you have used your yearly allowance and buy <b>a top-up block of extra guests</b> in advance. What would you expect to pay for each block?</div>'+UNIT('Enter an amount in rand, excluding VAT, for the whole block');
-  BLOCKS.forEach(function(f){ out+=prow('blk_'+f[0],f[1]+(f[0]==='250'?'':' <span class="hint">(optional)</span>'),['blk_'+f[0]+'_pay','I would expect (rand)','e.g. '+f[2]],['blk_'+f[0]+'_walk','Too expensive at (rand)','e.g. '+f[3]],false); });
+  out+='<div id="flatblock" style="display:none"><div class="q" style="margin-top:18px">Suppose you have used your yearly allowance and buy <b>a top-up block of extra guests</b> in advance. What would you expect to pay for each block?</div>'+UNIT('Enter an amount in rand for the whole block: the full amount you would pay (no VAT is added)');
+  BLOCKS.forEach(function(f){ out+=prow('blk_'+f[0],f[1]+(f[0]==='250'?'':' <span class="hint">(optional)</span>'),['blk_'+f[0]+'_pay','I would expect (rand)',''],['blk_'+f[0]+'_walk','Too expensive at (rand)',''],false); });
   out+='</div>';
   return out; }
 var PROJSZ=[['s','Up to 50 guests'],['m','51 to 150 guests'],['l','151 guests or more']];
-function projRows(q){ return '<div class="q" style="margin-top:18px">'+q+'</div>'+UNIT('Enter an amount in rand for one project of that size, excluding VAT. Leave the largest size blank if you never run it.')+PROJSZ.map(function(z){ return prow('proj_'+z[0],z[1],['proj_'+z[0]+'_pay','I would expect (rand)','e.g. '+(z[0]==='s'?'4000':z[0]==='m'?'8000':'15000')],['proj_'+z[0]+'_walk','Too expensive at (rand)','e.g. '+(z[0]==='s'?'8000':z[0]==='m'?'16000':'30000')],false); }).join(''); }
+function projRows(q){ return '<div class="q" style="margin-top:18px">'+q+'</div>'+UNIT('Enter an amount in rand for one project of that size: the full amount you would pay (no VAT is added). Leave the largest size blank if you never run it.')+PROJSZ.map(function(z){ return prow('proj_'+z[0],z[1],['proj_'+z[0]+'_pay','I would expect (rand)',''],['proj_'+z[0]+'_walk','Too expensive at (rand)',''],false); }).join(''); }
 function projOut(){ var o={}; PROJSZ.forEach(function(z){ var a=n(S['proj_'+z[0]+'_pay']), w=n(S['proj_'+z[0]+'_walk']); if(a!==null||w!==null) o[z[0]]={pay:a,walk:w}; }); return o; }
 function updOver(){ var pj=document.getElementById('projblock'); if(pj){ var st=S.structure||''; var showPj=/^(D|G|S_job|S_ret)$/.test(st); pj.style.display=showPj?'block':'none'; REQ.proj_s_pay=REQ.proj_m_pay=showPj; REQ.proj_l_pay=false; pj.querySelectorAll('.req').forEach(function(e){e.remove();}); if(showPj) pj.querySelectorAll('.ask:not([data-ask="proj_l"]) > .q').forEach(function(q){ q.insertAdjacentHTML('beforeend','<span class="req">*</span>'); }); }
   var pg=document.getElementById('pgblock'), fl=document.getElementById('flatblock'); if(!pg||!fl) return; var v=S.over_pref||''; var rq=feeReq();
@@ -267,11 +267,11 @@ function feeOut(){ var o={}; FEEBANDS.forEach(function(f){ var a=n(S['fee_'+f[0]
 function pgOut(){ return {pay:n(S.pg_pay), walk:n(S.pg_walk)}; }
 function blkOut(){ var o={}; BLOCKS.forEach(function(f){ var a=n(S['blk_'+f[0]+'_pay']), w=n(S['blk_'+f[0]+'_walk']); if(a!==null||w!==null) o[f[0]]={pay:a,walk:w}; }); return o; }
 function incQs(){ if(!hasRsvp()) return ''; return '<div class="ask" style="margin-top:22px"><div class="q">For a monthly fee like the one you gave, what would be reasonable for the RSVP module at your size to include?</div>'+UNIT('Enter numbers, not rand: events a year, and registered guests a year across all events')+'<div class="hint" style="margin:-4px 0 4px">Your own view. We have not set these yet, and your answer helps us set them. Your best guess is what we need.</div></div>'+
-  prow('inc','Included in the monthly fee',['inc_events','Number of events a year','e.g. 60'],['inc_pool','Registered guests a year, across all events','e.g. 2000'],true); }
+  prow('inc','Included in the monthly fee',['inc_events','Number of events a year',''],['inc_pool','Registered guests a year, across all events',''],true); }
 // research32: what each module on its own would be worth (only the modules ticked; all optional)
 function modQs(){ var m=selMods(); if(m.length<2) return ''; var sz=sizeOf(S.size)||SIZES[1];
   var out='<h3 style="margin-top:26px">And each module on its own</h3><p class="lede" style="margin-top:6px">If your team took only one of these modules at '+sz.n+' size, what monthly fee would you expect for it? Your best guess for each is what we need.</p>';
-  m.forEach(function(x){ out+=prow('mod_'+x,MODN[x]+' on its own',['mod_'+x+'_pay','I would expect (rand a month)','e.g. 2500'],['mod_'+x+'_walk','Too expensive at (rand a month)','e.g. 6000'],true); });
+  m.forEach(function(x){ out+=prow('mod_'+x,MODN[x]+' on its own',['mod_'+x+'_pay','I would expect (rand a month)',''],['mod_'+x+'_walk','Too expensive at (rand a month)',''],true); });
   return out; }
 function modOut(){ var o={}; selMods().forEach(function(x){ var a=n(S['mod_'+x+'_pay']), w=n(S['mod_'+x+'_walk']); if(a!==null||w!==null) o[x]={pay:a,walk:w}; }); return o; }
 // research30c: the stepped row format (a label, then two boxes side by side) used wherever answers come in pairs or in a size ladder
@@ -388,11 +388,11 @@ var SCREENS = [
  ask('my_role','Which best describes your own role?',MYROLE)+
  ask('buy_part','If your team bought a tool like this, what would your part be?',BUYPART)+
  ask('hands_on','How hands-on are you with group bookings?',HANDSON)+
- num('users','About how many people in your team would use a tool like this?','Count each person who would sign in: every user is one named person, and logins are not shared. A best guess is fine.','e.g. 4',true,false,'Enter a number of people')+
+ num('users','About how many people in your team would use a tool like this?','Count each person who would sign in: every user is one named person, and logins are not shared. A best guess is fine.','',true,false,'Enter a number of people')+
  '<h3 style="margin-top:26px">Your events</h3><p class="lede" style="margin-top:6px">Think of the events where guests RSVP or register. Count them whether your team runs the RSVP, the client does, or you pay a supplier to do it.</p>'+
- num('events_year','Over a year, about how many events is that in total?','Your best estimate. Put 0 if you only find hotels or venues. We use it to check the sizes below.','e.g. 40',true,false,'Enter a number of events a year (not guests)')+
+ num('events_year','Over a year, about how many events is that in total?','Your best estimate. Put 0 if you only find hotels or venues. We use it to check the sizes below.','',true,false,'Enter a number of events a year (not guests)')+
  '<div class="ask"><div class="q">Of those, how many events of each size in a year?</div>'+UNIT('Enter a number of events a year for each size (not guests)')+'<div class="hint" style="margin:-4px 0 4px">Rough numbers are fine. Put 0 where there are none.</div></div>'+
- BK.map(function(k){ return lrow('Events of '+BKL[k]+' guests','sz_'+k,'e.g. 2',true); }).join('')+
+ BK.map(function(k){ return lrow('Events of '+BKL[k]+' guests','sz_'+k,'',false); }).join('')+
  '<div class="hint" id="gridchk" style="margin:6px 0 8px"></div>'+
  '<h3 style="margin-top:26px">How you handle this today</h3><p class="lede" style="margin-top:6px">Nothing here needs a record, and every answer is optional except how happy you are.</p>'+
  multi('cur_system','Which of these do you use today to run group events or bookings?',CURSYS,'Tick all that apply.')+
@@ -430,9 +430,9 @@ var SCREENS = [
    (PRICED?'':ask('cadence','Which commitment would you rather have?',CADOPTS,'Both are paid monthly. There is no discount for paying up front.')); }
  var lede = PRICED ? 'We have not shown you a price yet, on purpose. We would like your own view first, so the numbers on the next screen do not influence it.' : 'We are not showing any prices in this survey. We would still like your own view of what this would be worth to your organisation.';
  return '<p class="lede">'+lede+' Here is the package the questions below refer to: the modules you ticked, at the size you chose.</p>'+planSummary()+
- '<p class="lede" style="margin-top:14px">The <b>subscription</b> answers are a <b>monthly fee for your whole organisation, not per user, in rand, excluding VAT</b>. Your best estimate is what we need.</p>'+
+ '<p class="lede" style="margin-top:14px">The <b>subscription</b> answers are a <b>monthly fee for your whole organisation, not per user, in rand: the full amount you would pay (no VAT is added)</b>. Your best estimate is what we need.</p>'+
  '<p class="hint" style="margin-top:6px">Your honest expectation, not a negotiating figure. This is the base monthly subscription: larger events and extra capacity may be charged separately.</p>'+
- prow('pe','What monthly subscription would you expect for this whole package?',['pe_pay','I would expect (rand a month)','e.g. 4000'],['pe_walk','Too expensive at (rand a month)','e.g. 12000'],true,'Enter an amount in rand a month, excluding VAT')+
+ prow('pe','What monthly subscription would you expect for this whole package?',['pe_pay','I would expect (rand a month)',''],['pe_walk','Too expensive at (rand a month)',''],true,'Enter an amount in rand a month: the full amount you would pay (no VAT is added)')+
  '<div class="hint" id="pechk" style="margin-top:6px"></div>'+
  modQs()+
  incQs()+evQs()+
